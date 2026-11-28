@@ -48,6 +48,7 @@
               {{ backup_borg_container_network }}
           register: backup_borg_network_deletion_result
           changed_when: backup_borg_container_network in backup_borg_network_deletion_result.stdout
+          failed_when: backup_borg_network_deletion_result.rc != 0 and 'not found' not in backup_borg_network_deletion_result.stderr
 
     - name: Ensure BorgBackup path does not exist
       ansible.builtin.file:
