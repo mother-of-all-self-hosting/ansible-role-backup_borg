@@ -218,5 +218,7 @@
         or backup_borg_container_image_pull_result_ansible_module.changed | default(false)
         or backup_borg_container_image_pull_result_command.changed | default(false)
         or backup_borg_container_image_build_result.changed | default(false)
+        or backup_borg_network_creation_result_ansible_module.changed | default(false)
+        or backup_borg_network_creation_result_command.changed | default(false)
         or backup_borg_systemd_services_result.changed | default(false)
       }}
