@@ -72,7 +72,7 @@ ExecStart={{ devture_systemd_docker_base_host_command_docker }} run --rm --name 
       {% endfor %}
       {{ backup_borg_container_image }}
 
-ExecStop=-{{ devture_systemd_docker_base_host_command_sh }} -c '{{ devture_systemd_docker_base_host_command_docker }} stop -t {{ devture_systemd_docker_base_container_stop_grace_time_seconds }} {{ backup_borg_identifier }} 2>/dev/null || true'
+ExecStop=-{{ devture_systemd_docker_base_host_command_sh }} -c '{{ devture_systemd_docker_base_host_command_docker }} stop -t {{ backup_borg_container_stop_grace_time_seconds }} {{ backup_borg_identifier }} 2>/dev/null || true'
 ExecStop=-{{ devture_systemd_docker_base_host_command_sh }} -c '{{ devture_systemd_docker_base_host_command_docker }} rm {{ backup_borg_identifier }} 2>/dev/null || true'
 SyslogIdentifier={{ backup_borg_identifier }}
 
