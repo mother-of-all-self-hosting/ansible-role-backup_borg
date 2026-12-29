@@ -393,3 +393,63 @@
           - "BorgBackup archives: {{ backup_borg_archive_lines }}"
           - "BorgBackup archive contents: {{ backup_borg_archive_contents.stdout_lines }}"
           - "BorgBackup restored: {{ backup_borg_restored_file.content | b64decode | trim }}"
+
+- name: Uninstall BorgBackup
+  hosts: all
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Include the roles the role depends on
+      ansible.builtin.include_role:
+        name: "{{ role_name }}"
+        public: true
+      loop:
+        - com.devture.ansible.role.playbook_help
+        - com.devture.ansible.role.systemd_docker_base
+      loop_control:
+        loop_var: role_name
+
+    - name: Ensure the BorgBackup timer is started again
+      ansible.builtin.systemd_service:
+        name: backup-borg.timer
+        state: started
+        enabled: true
+        daemon_reload: true
+
+    - name: Run the role with BorgBackup disabled
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+      vars:
+        backup_borg_enabled: false
+
+    - name: Read what systemd still knows about BorgBackup
+      ansible.builtin.command:
+        argv:
+          - systemctl
+          - show
+          - --property=ActiveState
+          - --value
+          - backup-borg.timer
+          - backup-borg.service
+      register: backup_borg_units_after
+      changed_when: false
+
+    - name: Look for files that BorgBackup left behind
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: backup_borg_files_after
+      loop:
+        - /backup-borg
+        - /etc/systemd/system/backup-borg.service
+        - /etc/systemd/system/backup-borg.timer
+        - /etc/systemd/system/timers.target.wants/backup-borg.timer
+
+    - name: Assert nothing of BorgBackup is left
+      ansible.builtin.assert:
+        that:
+          - "'active' not in backup_borg_units_after.stdout_lines"
+          - backup_borg_files_after.results | map(attribute='stat.exists') | select | list | length == 0
+        fail_msg: >-
+          backup-borg.timer and backup-borg.service are {{ backup_borg_units_after.stdout_lines | select | join(', ') }}, and these files exist:
+          {{ backup_borg_files_after.results | selectattr('stat.exists') | map(attribute='item') | join(', ') }}
+        success_msg: "The timer and the service are stopped, and their files are gone"

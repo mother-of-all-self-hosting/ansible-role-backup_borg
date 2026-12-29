@@ -50,7 +50,7 @@ Borg is usually pointed at a repository on another host, reached over SSH. It is
 
 A source directory is seeded with one file that has to end up in the archive and one that the configured exclude patterns have to keep out of it. Nothing starts `backup-borg.service`: the scenario only starts `backup-borg.timer`, on a schedule frequent enough to fire during a test run, so that what follows proves the whole timer → service → borgmatic chain.
 
-The scenario then checks that the run exited successfully, that the repository holds an archive, that the archive holds the seeded file and not the excluded one, and that extracting the file back out through the role's own `borgmatic` wrapper script recovers the exact content that was seeded. The borg and borgmatic versions the container reports are checked against the versions pinned in `defaults/main.yml`.
+The scenario then checks that the run exited successfully, that the repository holds an archive, that the archive holds the seeded file and not the excluded one, and that extracting the file back out through the role's own `borgmatic` wrapper script recovers the exact content that was seeded. The borg and borgmatic versions the container reports are checked against the versions pinned in `defaults/main.yml`. At the end, the role uninstalls BorgBackup, which has to stop the timer too.
 
 The database hooks (Postgres, MariaDB, MongoDB, MySQL) are turned off: each of them dumps through a database server that is not part of this scenario. The filesystem side of the backup is what is proven here.
 

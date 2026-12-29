@@ -13,12 +13,15 @@
 - name: Uninstall BorgBackup systemd services and files
   when: backup_borg_service_stat.stat.exists | bool
   block:
-    - name: Ensure BorgBackup systemd service is stopped
+    - name: Ensure BorgBackup systemd services are stopped
       ansible.builtin.service:
-        name: "{{ backup_borg_identifier }}"
+        name: "{{ item }}"
         state: stopped
         enabled: false
         daemon_reload: true
+      with_items:
+        - "{{ backup_borg_identifier }}.timer"
+        - "{{ backup_borg_identifier }}.service"
 
     - name: Ensure BorgBackup systemd service does not exist
       ansible.builtin.file:
