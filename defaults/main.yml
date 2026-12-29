@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2023 Julian-Samuel Gebühr
 # SPDX-FileCopyrightText: 2023, 2024 Slavi Pantaleev
-# SPDX-FileCopyrightText: 2023-2025 Nikita Chernyi
+# SPDX-FileCopyrightText: 2023-2026 Nikita Chernyi <https://etke.cc>
 # SPDX-FileCopyrightText: 2025 moanos <julian-samuel@gebuehr.net>
 # SPDX-FileCopyrightText: 2026 Suguru Hirahara
 #
@@ -173,7 +173,7 @@ backup_borg_encryption: repokey-blake2
 # Specify private SSH key used to connect to the BorgBackup repo
 backup_borg_ssh_key_private: ""
 
-backup_borg_supported_postgres_versions: ['12', '13', '14', '15', '16', '17', '18']
+backup_borg_supported_postgres_versions: ['12', '13', '14', '15', '16', '17', '18', '19']
 
 ########################################################################
 #                                                                      #
